@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Colorfield | Luxury Condos in Clarksville, Austin</title>
+<meta name="description" content="The Colorfield: 8 luxury residences for sale in Clarksville, Austin. Alterstudio-designed, move-in ready with downtown and Capitol views.">
+<meta name="keywords" content="Clarksville condos for sale, luxury condos Austin, downtown Austin condo, 1006 Baylor Street Austin, Alterstudio Architecture, boutique condominium Austin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --ink: #17324A;
+    --paper: #f2efe9;
+    --paper-warm: #ece6db;
+    --field-umber: #C1440E;
+    --field-ochre: #F2A93B;
+    --field-slate: #2C7A6B;
+    --field-coral: #E85D4C;
+    --line: rgba(23,50,74,0.14);
+    --line-soft: rgba(242,239,233,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--field-umber);
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+
+  /* Nav */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 40px;
+    mix-blend-mode: difference;
+  }
+
+  header .wordmark {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+
+  header .wordmark-col { display: flex; flex-direction: column; }
+  header .wordmark-col .spectrum-rule { width: 90px; margin-top: 6px; mix-blend-mode: normal; }
+
+  .spectrum-rule {
+    display: block;
+    height: 3px;
+    width: 130px;
+    margin-top: 14px;
+    background: linear-gradient(90deg, var(--field-umber), var(--field-ochre), var(--field-slate), #3D5A99);
+    border-radius: 2px;
+  }
+  .spectrum-rule.on-dark { margin-top: 10px; }
+
+  header nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+
+  header nav a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  header nav a.nav-inquire {
+    border: 1px solid #fff;
+    padding: 9px 18px;
+    letter-spacing: 0.1em;
+  }
+
+  .mobile-menu-btn { display: none; }
+
+  @media (max-width: 780px) {
+    header nav { display: none; }
+    .mobile-menu-btn {
+      display: block;
+      background: none; border: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #fff; cursor: pointer;
+    }
+    .mobile-nav-overlay {
+      position: fixed; inset: 0; z-index: 99;
+      background: var(--ink);
+      display: none;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 30px;
+    }
+    .mobile-nav-overlay.open { display: flex; }
+    .mobile-nav-overlay a {
+      font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 300;
+      color: #f2efe9;
+    }
+    .mobile-sticky-cta {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 98;
+      background: var(--field-ochre); color: var(--ink);
+      text-align: center; padding: 15px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+  }
+  @media (min-width: 781px) {
+    .mobile-nav-overlay, .mobile-sticky-cta { display: none; }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: #17324A url('hero-exterior.jpg') center 62% / cover no-repeat;
+    color: #f2efe9;
+    overflow: hidden;
+  }
+
+  .hero-field {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(23,50,74,0.15) 0%, rgba(23,50,74,0.35) 45%, rgba(23,50,74,0.92) 92%);
+  }
+
+  .hero-video-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #17324A;
+  }
+
+  .hero-video-wrap video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 0;
+    pointer-events: none;
+  }
+
+  .hero-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    transition: opacity 0.8s ease;
+  }
+
+  .hero-sound-toggle {
+    position: absolute;
+    right: 40px;
+    bottom: 40px;
+    z-index: 5;
+    padding: 10px 16px;
+    background: rgba(242,239,233,0.9);
+    color: var(--ink);
+    border: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  @media (max-width: 780px) {
+    .hero-sound-toggle {
+      bottom: 100px;
+      right: 20px;
+      padding: 12px 16px;
+    }
+  }
+
+  .hero-content {
+    position: relative;
+    padding: 0 40px 90px;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--field-ochre);
+    margin-bottom: 22px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    font-weight: 300;
+    line-height: 0.98;
+    max-width: 900px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .hero-sub {
+    margin-top: 26px;
+    max-width: 480px;
+    font-size: 1.02rem;
+    font-weight: 300;
+    color: rgba(242,239,233,0.78);
+  }
+
+  .hero-meta {
+    margin-top: 46px;
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta div {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .hero-meta .num {
+    font-size: 1.6rem;
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+  }
+
+  .hero-meta .lbl {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.55);
+    margin-top: 4px;
+  }
+
+  .hero-cta-row {
+    margin-top: 34px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 26px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .hero-btn-solid {
+    background: var(--field-ochre);
+    color: var(--ink);
+  }
+
+  .hero-btn-outline {
+    border: 1px solid rgba(242,239,233,0.4);
+    color: #fff;
+  }
+
+  @media (max-width: 480px) {
+    .hero-cta-row { flex-direction: column; align-items: stretch; }
+    .hero-btn { text-align: center; padding: 15px 26px; }
+  }
+
+  /* Color field divider, the signature element */
+  .field-divider {
+    display: flex;
+    height: 14px;
+  }
+  .field-divider span { flex: 1; }
+  .field-divider .f1 { background: var(--field-umber); }
+  .field-divider .f2 { background: var(--field-ochre); }
+  .field-divider .f3 { background: var(--field-slate); }
+  .field-divider .f4 { background: var(--field-coral); }
+
+  /* Sections */
+  section { padding: 120px 0; }
+
+  .section-head {
+    max-width: 640px;
+    margin-bottom: 60px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(2rem, 3.4vw, 2.9rem);
+    font-weight: 400;
+    margin-top: 14px;
+  }
+
+  .lede {
+    font-size: 1.08rem;
+    font-weight: 300;
+    line-height: 1.75;
+    max-width: 620px;
+    color: rgba(23,50,74,0.82);
+  }
+
+  .lede + .lede { margin-top: 18px; }
+
+  /* Architecture section */
+  .arch {
+    background: var(--paper);
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 70px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .arch-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .arch-plate {
+    aspect-ratio: 4/5;
+    background: var(--field-slate);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arch-plate::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, rgba(198,138,46,0.35), transparent 60%);
+  }
+
+  .plate-label {
+    position: absolute;
+    bottom: 22px;
+    left: 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.75);
+  }
+
+  /* Highlights */
+  .highlights {
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .highlights li {
+    list-style: none;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+    display: flex;
+    gap: 12px;
+  }
+
+  .highlights li:nth-child(odd) { padding-right: 20px; }
+
+  .highlights li::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--field-umber);
+    margin-top: 9px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .highlights { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    .details-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+
+  @media (max-width: 560px) {
+    .details-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+  }
+
+  @media (max-width: 900px) {
+    .homepage-amenities-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  }
+
+  @media (max-width: 600px) {
+    .homepage-amenities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 16px !important; }
+  }
+
+  /* Residences */
+  .residences {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .residences .eyebrow { color: var(--field-ochre); }
+
+  .residences .lede { color: rgba(242,239,233,0.72); }
+
+  .collection-status {
+    display: flex;
+    gap: 40px;
+    margin: 34px 0 42px;
+    flex-wrap: wrap;
+  }
+
+  .collection-status .num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.6rem;
+    font-weight: 400;
+  }
+
+  .collection-status .lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.5);
+    margin-top: 6px;
+  }
+
+  .unit-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .unit-table th {
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.5);
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--line-soft);
+    font-weight: 400;
+  }
+
+  .unit-table td {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 0.95rem;
+    vertical-align: middle;
+  }
+
+  .unit-table .unit-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+  }
+
+  .unit-table .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.86rem;
+    color: rgba(242,239,233,0.7);
+  }
+
+  .status-pill {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border: 1px solid rgba(242,239,233,0.3);
+  }
+
+  .status-pill.available {
+    color: var(--field-ochre);
+    border-color: var(--field-ochre);
+  }
+
+  .status-pill.sold {
+    color: rgba(242,239,233,0.4);
+    border-color: rgba(242,239,233,0.2);
+  }
+
+  .view-res-link {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--field-ochre);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .unit-table thead { display: none; }
+    .unit-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0; border-bottom: 1px solid var(--line-soft); }
+    .unit-table td { border: none; padding: 2px 0; }
+  }
+
+  /* Neighborhood */
+  .neighborhood {
+    background: var(--paper-warm);
+  }
+
+  .neighborhood-split { display:grid; grid-template-columns: 1fr 1.05fr; gap:64px; align-items:stretch; }
+  .neighborhood-directory { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 32px; margin-bottom:30px; }
+  .destination-link { display:block; width:100%; border:0; background:none; color:var(--ink); text-align:left; font:300 0.95rem/1.8 Inter,sans-serif; cursor:pointer; padding:0; }
+  .destination-link span { display:inline-block; width:28px; color:rgba(23,50,74,0.46); font:0.72rem "IBM Plex Mono",monospace; letter-spacing:.04em; }
+  .destination-link:hover span,.destination-link.is-selected span { color:var(--field-umber); }
+  .neighborhood-map { width:100%; height:100%; min-height:480px; border:1px solid var(--line); overflow:hidden; }
+  .destination-marker,.colorfield-marker { display:flex!important; align-items:center; justify-content:center; border-radius:50%; box-shadow:0 1px 4px rgba(23,50,74,.25); font:500 0.66rem "IBM Plex Mono",monospace; }
+  .destination-marker { background:var(--paper); border:2px solid var(--ink); color:var(--ink); }
+  .colorfield-marker { border-radius:0; box-shadow:none; filter:drop-shadow(0 3px 6px rgba(23,50,74,.45)); }
+  @media (max-width:960px) { .neighborhood-split { grid-template-columns:1fr; gap:40px; } .neighborhood-map { min-height:420px; } }
+  @media (max-width:640px) { .neighborhood-directory { grid-template-columns:1fr; gap:24px; } }
+
+  .nb-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 70px;
+    align-items: center;
+  }
+
+  @media (max-width: 860px) {
+    .nb-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .nb-plate {
+    aspect-ratio: 1/1;
+    background: var(--field-umber);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nb-plate::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(200deg, rgba(61,74,73,0.5), transparent 55%);
+  }
+
+  .cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--field-umber);
+    border-bottom: 1px solid var(--field-umber);
+    padding-bottom: 4px;
+  }
+
+  /* Contact */
+  .contact {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+  }
+
+  @media (max-width: 860px) {
+    .contact-grid { grid-template-columns: 1fr; gap: 50px; }
+  }
+
+  .contact-detail {
+    margin-bottom: 26px;
+  }
+
+  .contact-detail .lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.5);
+    margin-bottom: 6px;
+  }
+
+  .contact-detail .val {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 500px) {
+    .field-row { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    margin-bottom: 26px;
+  }
+
+  .field label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242,239,233,0.5);
+    margin-bottom: 8px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(242,239,233,0.3);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.98rem;
+    padding: 8px 0;
+    outline: none;
+  }
+
+  .field select option { color: var(--ink); }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--field-ochre);
+  }
+
+  .submit-btn {
+    margin-top: 12px;
+    align-self: flex-start;
+    background: var(--field-ochre);
+    color: var(--ink);
+    border: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 15px 30px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .submit-btn:hover { background: #d99a3c; }
+
+  .form-note {
+    font-size: 0.82rem;
+    color: rgba(242,239,233,0.5);
+    margin-top: 16px;
+  }
+
+  footer {
+    background: var(--ink);
+    color: rgba(242,239,233,0.45);
+    text-align: center;
+    padding: 34px 0 44px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  footer a { color: rgba(242,239,233,0.7); }
+
+  ::selection { background: var(--field-ochre); color: var(--ink); }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  "name": "The Colorfield",
+  "description": "A boutique collection of 10 luxury residences in Clarksville, Austin, designed by Alterstudio Architecture.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1006 Baylor Street",
+    "addressLocality": "Austin",
+    "addressRegion": "TX",
+    "postalCode": "78703",
+    "addressCountry": "US"
+  },
+  "telephone": "512-796-2602",
+  "numberOfAccommodationUnits": 10,
+  "url": "https://thecolorfieldaustin.com"
+}
+</script>
+</head>
+<body>
+
+<header>
+  <div class="wordmark-col">
+    <a href="#top" class="wordmark">THE COLORFIELD</a>
+    <span class="spectrum-rule on-dark"></span>
+  </div>
+  <nav>
+    <a href="#residences">Residences</a>
+    <a href="#design">Design</a>
+    <a href="#neighborhood">Neighborhood</a>
+    <a href="#sales">Sales</a>
+    <a href="#contact" class="nav-inquire">Inquire</a>
+  </nav>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobileNav').classList.toggle('open')">Menu</button>
+</header>
+
+<div class="mobile-nav-overlay" id="mobileNav">
+  <a href="#residences" onclick="document.getElementById('mobileNav').classList.remove('open')">Residences</a>
+  <a href="#design" onclick="document.getElementById('mobileNav').classList.remove('open')">Design</a>
+  <a href="#neighborhood" onclick="document.getElementById('mobileNav').classList.remove('open')">Neighborhood</a>
+  <a href="#sales" onclick="document.getElementById('mobileNav').classList.remove('open')">Sales</a>
+  <a href="#contact" onclick="document.getElementById('mobileNav').classList.remove('open')">Inquire</a>
+</div>
+
+<a href="#contact" class="mobile-sticky-cta">Inquire</a>
+
+<section class="hero" id="top">
+  <div class="hero-video-wrap">
+    <img src="hero-exterior.jpg" alt="The Colorfield exterior at dusk" class="hero-poster" id="heroPoster">
+    <video
+      id="heroVideo"
+      src="/Videos/MAIN%20-%20The%20Colorfield%20-%20Austin,%20TX%20-%20Bridget%20Ramey.mp4"
+      title="The Colorfield"
+      autoplay muted loop playsinline
+      onloadeddata="document.getElementById('heroPoster').style.opacity='0';"></video>
+  </div>
+  <div class="hero-field"></div>
+  <div class="hero-content">
+    <div class="hero-tag">1006 Baylor Street<br>Clarksville &middot; Austin, Texas</div>
+    <h1>Ten residences.<br>Distinctly Austin.<br>Each entirely its own.</h1>
+    <span class="spectrum-rule on-dark"></span>
+    <div class="hero-cta-row">
+      <a href="#residences" class="hero-btn hero-btn-solid">View Residences</a>
+      <a href="#contact" class="hero-btn hero-btn-outline">Request A Private Tour</a>
+    </div>
+  </div>
+</section>
+
+<section class="residences" id="residences" style="padding-top:70px; padding-bottom:0;">
+  <div class="wrap" style="padding-top:60px;">
+    <div class="section-head">
+      <div class="eyebrow">The Residences</div>
+      <span class="spectrum-rule on-dark"></span>
+      <h2>Distinctly Austin. Each entirely its own.</h2>
+      <p class="lede" style="margin-top:18px;">Only eight residences remain. Thoughtfully designed three-bedroom homes with private outdoor living, wide-plank white oak floors, and two reserved parking spaces.</p>
+    </div>
+
+    <table class="unit-table">
+      <thead>
+        <tr>
+          <th>Residence</th>
+          <th>Beds</th>
+          <th>Baths</th>
+          <th>List Price</th>
+          <th>Area</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="unit-name">Residence 304</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$3,395,000</td><td class="mono">3,744 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-304.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 204</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$3,195,000</td><td class="mono">3,744 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-204.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 303</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$3,000,000</td><td class="mono">3,302 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-303.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 203</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$2,850,000</td><td class="mono">3,302 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-203.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 302</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$3,000,000</td><td class="mono">3,293 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-302.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 202</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$2,850,000</td><td class="mono">3,293 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-202.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 301</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$3,195,000</td><td class="mono">3,575 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-301.html" class="view-res-link">View &rarr;</a></td></tr>
+        <tr><td class="unit-name">Residence 201</td><td class="mono">3</td><td class="mono">3 / 3.5</td><td class="mono" style="font-family:'Fraunces',serif; font-weight:400;">$2,995,000</td><td class="mono">3,575 SF</td><td><span class="status-pill available">Available</span></td><td><a href="residence-201.html" class="view-res-link">View &rarr;</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="arch" id="design">
+  <div class="wrap arch-grid">
+    <div>
+      <div class="section-head">
+        <div class="eyebrow">The Design</div>
+        <span class="spectrum-rule"></span>
+        <h2>Architecture with intention.</h2>
+      </div>
+      <p class="lede">Designed by Alterstudio Architecture, The Colorfield brings a distinctly architectural approach to residential living in the heart of Clarksville. Expansive walls of glass draw natural light deep into each residence while framing views toward downtown Austin and the Texas Capitol.</p>
+      <p class="lede">Generous interiors open to private outdoor living spaces, creating a natural connection between inside and out. Wide plank white oak floors bring warmth throughout each residence, balancing the building's clean architectural lines with a distinctly residential character.</p>
+    </div>
+    <div class="arch-plate" style="background-image:url('arch-elevation.jpg'); background-size:cover; background-position:center;">
+    </div>
+  </div>
+</section>
+
+<section style="padding:88px 0; background:var(--paper);">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:36px;">
+      <div class="eyebrow">The Details</div>
+      <span class="spectrum-rule"></span>
+    </div>
+    
+    <div class="details-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:40px 36px; margin-bottom:50px;">
+      <div style="background-image:linear-gradient(to right, var(--field-umber) 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <rect x="3" y="4" width="18" height="16" rx="1" stroke-linejoin="round"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="9" y1="4" x2="9" y2="20"/>
+            <line x1="15" y1="4" x2="15" y2="20"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Boutique By Design</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">An intimate collection of just ten residences.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, var(--field-ochre) 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <path d="M6 20v-6a6 6 0 0 1 12 0v6" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="4" y1="20" x2="20" y2="20" stroke-linecap="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Staffed Front Desk</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Staffed concierge and front desk service.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, #E0B84A 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <line x1="3" y1="20" x2="3" y2="4" stroke-linecap="round"/>
+            <line x1="3" y1="4" x2="21" y2="4" stroke-linecap="round"/>
+            <line x1="21" y1="4" x2="21" y2="20" stroke-linecap="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Private Outdoor Living</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Private balconies and outdoor living spaces for the available residences.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, var(--field-slate) 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <rect x="3" y="7" width="18" height="13" rx="1" stroke-linejoin="round"/>
+            <path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" stroke-linecap="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Two Reserved Parking Spaces</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Two reserved parking spaces included with each available residence.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, #2C8A7A 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <rect x="5" y="10" width="14" height="10" rx="1" stroke-linejoin="round"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Controlled Access</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Controlled building access for added privacy and security.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, #3D5A99 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <rect x="3" y="3" width="18" height="18" stroke-linejoin="round"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Floor To Ceiling Glass</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Expansive curtain wall glass brings exceptional natural light into the residences.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, #6B4E9E 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <circle cx="9" cy="12" r="6" stroke-linejoin="round"/>
+            <circle cx="15" cy="12" r="6" stroke-linejoin="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Two Designer Colorways</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Each residence is finished in one of two curated interior palettes, both anchored by wide plank white oak flooring.</p>
+      </div>
+
+      <div style="background-image:linear-gradient(to right, var(--field-coral) 56px, var(--line) 56px); background-repeat:no-repeat; background-size:100% 1px; background-position:top left; padding-top:22px;">
+        <div style="margin-bottom:16px;"><svg viewBox="0 0 24 24" style="width:26px; height:26px; stroke:var(--ink); stroke-width:1.3; fill:none;">
+            <path d="M13 3 4 14h6l-1 7 9-11h-6l1-7z" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;">Move In Ready</div>
+        <p style="font-size:0.92rem; line-height:1.55; color:rgba(23,50,74,0.75);">Construction complete and residences ready for immediate occupancy.</p>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:60px; flex-wrap:wrap; padding-top:40px; border-top:1px solid var(--line);">
+      <div>
+        <div class="eyebrow">Architecture</div>
+        <div style="font-family:'Fraunces',serif; font-size:1.05rem; margin-top:8px;">Alterstudio Architecture, LLP</div>
+      </div>
+      <div>
+        <div class="eyebrow">Recognition</div>
+        <div style="font-family:'Fraunces',serif; font-size:1.05rem; margin-top:8px;">Austin Business Journal, Best New Development</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:100px 0; background:var(--ink); color:var(--paper);">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:60px;">
+      <div class="eyebrow" style="color:var(--field-ochre);">Amenities</div>
+      <span class="spectrum-rule on-dark"></span>
+      <h2>An elevated everyday.</h2>
+    </div>
+    
+    <div class="homepage-amenities-grid" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:28px;">
+      <div>
+        <div style="aspect-ratio:16/9; background-image:url('img/amenities/fitness-center.jpg'); background-size:cover; background-position:center; margin-bottom:20px; border:1px solid rgba(242,239,233,0.15);"></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--field-ochre); margin-bottom:8px;">Fitness Center</div>
+        <p style="font-size:0.96rem; line-height:1.6; color:rgba(242,239,233,0.8);">A private fitness center for convenient, everyday training.</p>
+      </div>
+      
+      <div>
+        <div style="aspect-ratio:16/9; background-image:url('img/amenities/secure-garage-parking.jpg'); background-size:cover; background-position:center; margin-bottom:20px; border:1px solid rgba(242,239,233,0.15);"></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--field-ochre); margin-bottom:8px;">Secure Garage Parking</div>
+        <p style="font-size:0.96rem; line-height:1.6; color:rgba(242,239,233,0.8);">Two reserved parking spaces per residence within the secure garage.</p>
+      </div>
+      
+      <div>
+        <div style="aspect-ratio:16/9; background-image:url('Concierge.png'); background-size:cover; background-position:center; margin-bottom:20px; border:1px solid rgba(242,239,233,0.15);"></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--field-ochre); margin-bottom:8px;">Concierge & Front Desk</div>
+        <p style="font-size:0.96rem; line-height:1.6; color:rgba(242,239,233,0.8);">Dedicated concierge and front desk service for residents and guests.</p>
+      </div>
+      
+      <div>
+        <div style="aspect-ratio:16/9; background-image:url('img/amenities/elevators.jpg'); background-size:cover; background-position:center; margin-bottom:20px; border:1px solid rgba(242,239,233,0.15);"></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--field-ochre); margin-bottom:8px;">Two High Speed Elevators</div>
+        <p style="font-size:0.96rem; line-height:1.6; color:rgba(242,239,233,0.8);">Two elevators provide convenient access to the building's residences.</p>
+      </div>
+      
+      <div>
+        <div style="aspect-ratio:16/9; background-image:url('img/amenities/outdoor-grilling.jpg'); background-size:cover; background-position:center; margin-bottom:20px; border:1px solid rgba(242,239,233,0.15);"></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--field-ochre); margin-bottom:8px;">Outdoor Grilling Area</div>
+        <p style="font-size:0.96rem; line-height:1.6; color:rgba(242,239,233,0.8);">A dedicated outdoor grilling area for relaxed entertaining.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--paper-warm); padding:78px 0;">
+  <div class="wrap nb-grid">
+    <div>
+      <div class="section-head" style="margin-bottom:24px;">
+        <div class="eyebrow">History</div>
+        <span class="spectrum-rule"></span>
+        <h2>A legacy preserved.</h2>
+      </div>
+      <p class="lede">From 2010 until its closure in 2019, this site was home to HOPE Outdoor Gallery, the community art park that made this stretch of Baylor Street a destination for artists and visitors alike.</p>
+      <p class="lede" style="margin-top:16px;">That legacy continues inside The Colorfield, where a commissioned work by internationally recognized artist Ysabel LeMay carries the site's creative spirit into its next chapter.</p>
+    </div>
+    <div class="nb-plate" style="background-image:url('entrance-signage.jpg'); background-size:cover; background-position:center;">
+    </div>
+  </div>
+</section>
+
+<section class="neighborhood" id="neighborhood">
+  <div class="wrap">
+    <div class="neighborhood-split">
+      <div>
+        <div class="section-head" style="margin-bottom:32px; max-width:100%;">
+          <div class="eyebrow">The Neighborhood</div>
+          <span class="spectrum-rule"></span>
+          <h2>Clarksville, in the heart of Old West Austin.</h2>
+          <p class="lede" style="margin-top:18px;">The Colorfield places downtown, Lady Bird Lake, the Texas Capitol, and some of Austin&rsquo;s most beloved restaurants, parks, and neighborhood destinations within easy reach.</p>
+        </div>
+
+        <div class="neighborhood-directory">
+          <div><div class="eyebrow">Dining</div><button type="button" class="destination-link" data-destination="01"><span>01</span> Clark&rsquo;s Oyster Bar</button><button type="button" class="destination-link" data-destination="02"><span>02</span> Josephine House</button><button type="button" class="destination-link" data-destination="03"><span>03</span> Jeffrey&rsquo;s</button><button type="button" class="destination-link" data-destination="04"><span>04</span> Soup Peddler</button></div>
+          <div><div class="eyebrow">Coffee</div><button type="button" class="destination-link" data-destination="05"><span>05</span> Swedish Hill</button><button type="button" class="destination-link" data-destination="06"><span>06</span> Medici Roasting</button></div>
+          <div><div class="eyebrow">Grocery</div><button type="button" class="destination-link" data-destination="07"><span>07</span> Fresh Plus</button><button type="button" class="destination-link" data-destination="08"><span>08</span> Whole Foods Market</button><button type="button" class="destination-link" data-destination="21"><span>21</span> Clarksville Market</button></div>
+          <div><div class="eyebrow">Fitness &amp; Wellness</div><button type="button" class="destination-link" data-destination="09"><span>09</span> Castle Hill Fitness</button><button type="button" class="destination-link" data-destination="10"><span>10</span> Align Pilates in Clarksville</button><button type="button" class="destination-link" data-destination="11"><span>11</span> Life Time on West 5th</button></div>
+          <div><div class="eyebrow">Parks &amp; Outdoors</div><button type="button" class="destination-link" data-destination="12"><span>12</span> Pease District Park</button><button type="button" class="destination-link" data-destination="13"><span>13</span> Lady Bird Lake</button><button type="button" class="destination-link" data-destination="14"><span>14</span> West Austin Park</button><button type="button" class="destination-link" data-destination="15"><span>15</span> Shoal Creek Trail</button></div>
+          <div><div class="eyebrow">Landmarks</div><button type="button" class="destination-link" data-destination="16"><span>16</span> Downtown Austin</button><button type="button" class="destination-link" data-destination="17"><span>17</span> Texas State Capitol</button><button type="button" class="destination-link" data-destination="18"><span>18</span> BookPeople</button><button type="button" class="destination-link" data-destination="19"><span>19</span> Austin Central Library</button><button type="button" class="destination-link" data-destination="20"><span>20</span> Donn&rsquo;s Depot</button></div>
+        </div>
+
+        <a href="#contact" class="cta-link">Inquire About Availability &rarr;</a>
+      </div>
+
+      <div id="neighborhood-map" class="neighborhood-map" aria-label="Map of The Colorfield and 21 neighborhood destinations"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sales" style="background:var(--ink); padding:82px 0; color:var(--paper);">
+  <div class="wrap" style="display:grid; grid-template-columns:0.8fr 1.2fr; gap:70px; align-items:center;">
+    <div style="aspect-ratio:2/3; background-image:url('img/bridget-portrait.jpg'); background-size:cover; background-position:center top;">
+    </div>
+    <div>
+      <div class="eyebrow" style="color:var(--field-ochre); margin-bottom:4px;">Exclusively Represented By</div>
+      <span class="spectrum-rule on-dark" style="margin-bottom:14px;"></span>
+      <h2 style="font-size:clamp(1.8rem,3vw,2.6rem); font-weight:400; margin-bottom:6px;">Bridget Ramey</h2>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:0.8rem; letter-spacing:0.06em; color:rgba(242,239,233,0.6); margin-bottom:26px;">Kuper Sotheby's International Realty</div>
+
+      <p class="lede" style="color:rgba(242,239,233,0.78); margin-bottom:16px;">Recognized among the top real estate advisors in Texas, Bridget Ramey specializes in Austin's most exceptional homes, architecturally significant residences, waterfront estates, and private offerings.</p>
+      <p class="lede" style="color:rgba(242,239,233,0.78); margin-bottom:16px;">As a leading advisor with Kuper Sotheby's International Realty, Bridget has represented nearly a billion dollars in sold real estate transactions since 2020 and has been recognized among Sotheby's International Realty's Top 100 agents worldwide.</p>
+      <p class="lede" style="color:rgba(242,239,233,0.78); margin-bottom:34px;">Known for her discretion, strategic marketing, and highly personalized approach, Bridget combines deep Austin market expertise with the global reach of Sotheby's International Realty to deliver thoughtful representation at every stage.</p>
+
+      <div style="display:flex; gap:26px; flex-wrap:wrap; align-items:center;">
+        <a href="#bridget-video" class="cta-link" onclick="document.getElementById('bridgetVideoWrap').style.display='block'; this.style.display='none'; return false;">Meet Bridget &rarr;</a>
+        <a href="#contact" class="cta-link">Contact Bridget &rarr;</a>
+        <a href="https://bridgetramey.com" target="_blank" rel="noopener" class="cta-link">Learn more at bridgetramey.com &rarr;</a>
+      </div>
+
+      <div id="bridgetVideoWrap" style="display:none; margin-top:36px; position:relative; width:100%; padding-top:56.25%; background:#000;">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/t8E3p1AlE5o"
+          title="Meet Bridget Ramey"
+          style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact" style="padding-top:82px; padding-bottom:82px;">
+  <div class="wrap contact-grid">
+    <div>
+      <div class="section-head" style="margin-bottom:34px;">
+        <div class="eyebrow">Contact The Colorfield</div>
+        <span class="spectrum-rule on-dark"></span>
+        <h2>The building is complete.<br>Come see it.</h2>
+        <p class="lede" style="color:rgba(242,239,233,0.72); margin-top:14px;">Eight residences remain, fully finished and ready for immediate move-in. Schedule a private tour of The Colorfield with Bridget Ramey.</p>
+      </div>
+
+      <div class="contact-detail">
+        <div class="lbl">Address</div>
+        <div class="val">1006 Baylor Street<br>Austin, TX 78703</div>
+      </div>
+      <div class="contact-detail">
+        <div class="lbl">Phone</div>
+        <div class="val"><a href="tel:512-796-2602">512.796.2602</a></div>
+      </div>
+      <div class="contact-detail">
+        <div class="lbl">Listed By</div>
+        <div class="val">Bridget Ramey, Kuper Sotheby's International Realty</div>
+      </div>
+    </div>
+
+    <form name="tour-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you.html">
+      <input type="hidden" name="form-name" value="tour-request">
+      <p style="display:none;"><label>Don't fill this out: <input name="bot-field"></label></p>
+      <div class="eyebrow" style="margin-bottom:8px;">Request A Private Tour</div>
+      <span class="spectrum-rule on-dark" style="margin-bottom:10px;"></span>
+      <div class="field-row">
+        <div class="field">
+          <label for="fname">First Name</label>
+          <input type="text" id="fname" name="first-name" required>
+        </div>
+        <div class="field">
+          <label for="lname">Last Name</label>
+          <input type="text" id="lname" name="last-name" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="residence-interest">Residence of Interest</label>
+        <select id="residence-interest" name="residence-of-interest">
+          <option value="General Inquiry">General Inquiry</option>
+          <option value="Residence 201">Residence 201</option>
+          <option value="Residence 202">Residence 202</option>
+          <option value="Residence 203">Residence 203</option>
+          <option value="Residence 204">Residence 204</option>
+          <option value="Residence 301">Residence 301</option>
+          <option value="Residence 302">Residence 302</option>
+          <option value="Residence 303">Residence 303</option>
+          <option value="Residence 304">Residence 304</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="agent">Are You an Agent?</label>
+        <select id="agent" name="are-you-an-agent">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn">Request A Private Tour</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Pre-select Residence of Interest if arriving with ?residence=XXX in the URL
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var res = params.get('residence');
+    var sel = document.getElementById('residence-interest');
+    if (res && sel) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === 'Residence ' + res) { sel.selectedIndex = i; break; }
+      }
+    }
+  })();
+</script>
+
+<footer style="padding:50px 0 40px;">
+  <div class="wrap" style="display:flex; flex-direction:column; align-items:center; gap:22px; text-align:center;">
+    <img src="img/kuper-sothebys-logo.png" alt="Kuper Sotheby's International Realty" style="height:32px; width:auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:0.7rem; letter-spacing:0.04em; color:rgba(242,239,233,0.6);">The Colorfield &middot; 1006 Baylor Street, Austin, TX 78703 &middot; Represented by Bridget Ramey, Kuper Sotheby's International Realty</div>
+    <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.03em;">
+      <a href="https://www.trec.texas.gov/sites/default/files/pdf-forms/CN%201-5_0.pdf" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">TREC Consumer Protection Notice</a>
+      <a href="https://d1e1jt2fj4r8r.cloudfront.net/31e56275-411a-4ff4-b69b-a7ea029fa9b8/fCsTV8hB7/information_about_brokerage_services_sellerlandlord__11215_ts03400.pdf" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">Information About Brokerage Services</a>
+      <a href="https://d1e1jt2fj4r8r.cloudfront.net/938208c7-113c-4b76-96bb-f65cefa93252/pkR5n4vC6/trec.pdf" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">TREC Disclaimer</a>
+      <a href="https://bridgetramey.com" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">bridgetramey.com</a>
+      <a href="https://www.sothebysrealty.com/eng" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">sothebysrealty.com</a>
+      <a href="https://www.instagram.com/bridgetramey/" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">Instagram</a>
+      <a href="https://www.facebook.com/bridgetramey" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">Facebook</a>
+      <a href="https://www.youtube.com/@Bridget-Ramey" target="_blank" rel="noopener" style="color:rgba(242,239,233,0.7); text-decoration:underline;">YouTube</a>
+    </div>
+    <div style="font-size:0.64rem; line-height:1.7; max-width:720px; color:rgba(242,239,233,0.45);">
+      Sotheby's International Realty&reg; and the Sotheby's International Realty logo are service marks licensed to Sotheby's International Realty Affiliates LLC and used with permission. Kuper Sotheby's International Realty fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each office is independently owned and operated.
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(242,239,233,0.45);">REALTOR&reg; &middot; Equal Housing Opportunity</div>
+  </div>
+</footer>
+
+<script src="/assets/js/hero-video.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  var element = document.getElementById('neighborhood-map');
+  if (!element || typeof L === 'undefined') return;
+  var places = [
+    ['01', "Clark's Oyster Bar", 30.2729697, -97.7571499, '1600 W 6th St'], ['02', 'Josephine House', 30.2805739, -97.7590331, '1601 Waterston Ave'], ['03', "Jeffrey's", 30.2804408, -97.7591677, '1204 W Lynn St'], ['04', 'Soup Peddler', 30.2681155, -97.7484316, '501 W 5th St'],
+    ['05', 'Swedish Hill', 30.2728196, -97.7568072, '1128 W 6th St'], ['06', 'Medici Roasting', 30.2798538, -97.7594626, '1100 W Lynn St'], ['07', 'Fresh Plus', 30.2808469, -97.7584429, '1221 W Lynn St'], ['08', 'Whole Foods Market', 30.2705855, -97.7532761, '525 N Lamar Blvd'],
+    ['09', 'Castle Hill Fitness', 30.2765791, -97.7519180, '1112 N Lamar Blvd'], ['10', 'Align Pilates in Clarksville', 30.2793837, -97.7600543, '1000 W Lynn St'], ['11', 'Life Time on West 5th', 30.2694831, -97.7515528, '710 W 5th St'],
+    ['12', 'Pease District Park', 30.2844585, -97.7539037, '1100 Kingsbury St'], ['13', 'Lady Bird Lake', 30.2688103, -97.7633824, 'Lady Bird Lake'], ['14', 'West Austin Park', 30.2767228, -97.7575106, '1317 W 10th St'], ['15', 'Shoal Creek Trail', 30.2679234, -97.7504957, 'Shoal Creek Trail'],
+    ['16', 'Downtown Austin', 30.2680536, -97.7447642, 'Downtown Austin'], ['17', 'Texas State Capitol', 30.2746912, -97.7405171, '1100 Congress Ave'], ['18', 'BookPeople', 30.2717791, -97.7529142, '603 N Lamar Blvd'], ['19', 'Austin Central Library', 30.2660164, -97.7517064, '710 W Cesar Chavez St'], ['20', "Donn's Depot", 30.2740700, -97.7634339, '1600 W 5th St'],
+    ['21', 'Clarksville Market', 30.2789185, -97.7597383, '1001 W Lynn St']
+  ];
+  var map = L.map(element, { scrollWheelZoom:false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'&copy; OpenStreetMap contributors', maxZoom:19 }).addTo(map);
+  var markers = {}, bounds = [];
+  places.forEach(function (place) {
+    var marker = L.marker([place[2], place[3]], { icon:L.divIcon({ className:'destination-marker', html:place[0], iconSize:[28,28], iconAnchor:[14,14] }), title:place[1] }).addTo(map).bindPopup('<strong>'+place[1]+'</strong><br>'+place[4]+'<br>Austin, TX');
+    markers[place[0]] = marker; bounds.push([place[2], place[3]]);
+  });
+  var project = [30.2760962, -97.7531658];
+  var pinSvg = '<svg width="40" height="52" viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg">'
+    + '<path d="M20 0C9 0 0 9 0 20c0 15 20 32 20 32s20-17 20-32C40 9 31 0 20 0z" fill="#F2A93B" stroke="#17324A" stroke-width="2"/>'
+    + '<path d="M20 10l3 7.5 8 .6-6.1 5.2 1.9 7.8L20 27l-6.8 4.1 1.9-7.8L9 17.1l8-.6z" fill="#17324A"/>'
+    + '</svg>';
+  L.marker(project, { icon:L.divIcon({ className:'colorfield-marker', html:pinSvg, iconSize:[40,52], iconAnchor:[20,52] }), zIndexOffset:500 }).addTo(map).bindPopup('<strong>The Colorfield</strong><br>1006 Baylor Street');
+  bounds.push(project); map.fitBounds(bounds, { padding:[24,24] });
+  document.querySelectorAll('.destination-link').forEach(function (link) { link.addEventListener('click', function () { var marker=markers[link.dataset.destination]; if (!marker) return; document.querySelectorAll('.destination-link').forEach(function (item) { item.classList.remove('is-selected'); }); link.classList.add('is-selected'); map.setView(marker.getLatLng(), Math.max(map.getZoom(),14)); marker.openPopup(); }); });
+}());
+</script>
+
+</body>
+</html>
